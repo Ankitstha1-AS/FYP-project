@@ -12,6 +12,7 @@ from app.core.errors import ForbiddenError, UnauthorizedError
 from app.db.models import User
 from app.db.session import SessionLocal
 from app.services.auth import AuthService
+from app.services.rating import RatingService
 
 # auto_error=False so a missing token goes through our own 401 envelope.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
@@ -32,6 +33,11 @@ def get_auth_service(
 ) -> AuthService:
     """Build the auth service for one request."""
     return AuthService(db, settings)
+
+
+def get_rating_service(db: Annotated[Session, Depends(get_db)]) -> RatingService:
+    """Build the rating service for one request."""
+    return RatingService(db)
 
 
 def get_current_user(
