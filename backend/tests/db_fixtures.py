@@ -1,13 +1,20 @@
-"""Fixtures for tests that need PostgreSQL: an isolated `<db>_test` database at head."""
+"""Fixtures for tests that need PostgreSQL: an isolated `<db>_test` database at head.
+
+The test database name derives from DATABASE_URL, so parallel runs with different
+DATABASE_URL database names never share data.
+"""
 
 from collections.abc import Iterator
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
+from app.api.deps import get_db
 from app.core.config import get_settings
 
 
@@ -59,3 +66,12 @@ def session(engine: Engine) -> Iterator[Session]:
         yield db
         db.close()
         outer.rollback()
+
+
+@pytest.fixture
+def db_client(app: FastAPI, session: Session) -> Iterator[TestClient]:
+    """HTTP client whose requests use the rolled-back test `session`."""
+    app.dependency_overrides[get_db] = lambda: session
+    with TestClient(app, raise_server_exceptions=False) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
