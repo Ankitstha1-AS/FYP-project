@@ -1,6 +1,7 @@
 # CineMatch task runner (AGENTS.md §4). Everything runs in containers via Podman.
 COMPOSE ?= podman compose -f infra/docker-compose.yml
 BACKEND := $(COMPOSE) run --rm --no-deps backend
+BACKEND_DB := $(COMPOSE) run --rm backend  # also starts db/redis
 FRONTEND := $(COMPOSE) run --rm --no-deps frontend
 
 .PHONY: setup data dev migrate migration seed lint format typecheck test-backend \
@@ -27,7 +28,7 @@ typecheck:
 	$(FRONTEND) npm run typecheck
 
 test-backend:
-	$(BACKEND) pytest
+	$(BACKEND_DB) pytest
 
 test-frontend:
 	$(FRONTEND) npm test
@@ -38,7 +39,14 @@ build:
 	podman build -t cinematch-backend backend
 	podman build -t cinematch-frontend frontend
 
+migrate:
+	$(BACKEND_DB) alembic upgrade head
+
+migration:
+	@test -n "$(m)" || (echo 'usage: make migration m="describe change"' && exit 1)
+	$(BACKEND_DB) alembic revision --autogenerate -m "$(m)"
+
 # Not built yet: arrive in later phases (AGENTS.md §14).
-data migrate migration seed train eval loadtest api-client: todo
+data seed train eval loadtest api-client: todo
 todo:
 	@echo "'$(MAKECMDGOALS)' is not implemented yet (see AGENTS.md §14)." && exit 1

@@ -27,3 +27,6 @@ model_registry/*
 .idea/
 .vscode/
 .DS_Store
+
+# Claude Code local state and agent worktrees
+.claude/
