@@ -21,5 +21,7 @@ def test_production_accepts_strong_jwt_secret() -> None:
     assert settings.app_env == "production"
 
 
-def test_development_allows_default_secret() -> None:
+def test_development_allows_default_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+
     assert Settings(_env_file=None, app_env="development").jwt_secret == DEV_JWT_SECRET
