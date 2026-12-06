@@ -1,13 +1,20 @@
-const TMDB_NOTICE = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { BrowserRouter } from "react-router-dom";
+
+import { createQueryClient } from "./api/queryClient";
+import { AuthProvider } from "./features/auth/AuthProvider";
+import { AppRoutes } from "./routes";
 
 export default function App(): JSX.Element {
+  const [queryClient] = useState(createQueryClient);
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
-      <main className="flex flex-1 flex-col items-center justify-center gap-2 p-8">
-        <h1 className="text-4xl font-bold">CineMatch</h1>
-        <p className="text-slate-300">Explainable movie recommendations — coming soon.</p>
-      </main>
-      <footer className="p-4 text-center text-xs text-slate-400">{TMDB_NOTICE}</footer>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
