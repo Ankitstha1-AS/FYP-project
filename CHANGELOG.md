@@ -20,3 +20,4 @@ All notable changes to this project are documented here. Format:
 - Auth: `POST /api/v1/auth/register|login|refresh|logout` and `GET /api/v1/users/me` (argon2id,
   JWT access + rotating refresh tokens with reuse detection, 5 requests/min/IP limit on `/auth/*`).
 - Ratings API: `PUT|GET|DELETE /api/v1/ratings/{movie_id}` and `GET /api/v1/ratings` (half-star scores, paginated, own ratings only).
+- TMDB display cache: `make tmdb` (`python -m app.cli.cache_tmdb --limit 200`) stores overviews and poster paths for movies with a `tmdb_id`, refreshing entries older than 180 days.
