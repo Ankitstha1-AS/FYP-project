@@ -4,9 +4,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from app.core.errors import NotFoundError
+from app.core.errors import InvalidYearRangeError, NotFoundError
 from app.services import movie_service
-from app.services.movie_service import InvalidYearRangeError
 
 REPO = "app.services.movie_service.movie_repository"
 

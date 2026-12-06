@@ -2,18 +2,11 @@
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError, NotFoundError
+from app.core.errors import InvalidYearRangeError, NotFoundError
 from app.db.models.movie import Movie
 from app.repositories import movie_repository
 from app.schemas.movie import MovieSummary
 from app.schemas.pagination import Page
-
-
-class InvalidYearRangeError(AppError):
-    """`year_from` is after `year_to`."""
-
-    status_code = 400
-    code = "INVALID_YEAR_RANGE"
 
 
 def list_movies(

@@ -35,6 +35,13 @@ class NotFoundError(AppError):
     code = "NOT_FOUND"
 
 
+class InvalidYearRangeError(AppError):
+    """A year filter range where `year_from` is after `year_to`."""
+
+    status_code = 400
+    code = "INVALID_YEAR_RANGE"
+
+
 class ConflictError(AppError):
     """The request conflicts with existing state (e.g. duplicate)."""
 
