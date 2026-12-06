@@ -15,3 +15,5 @@ All notable changes to this project are documented here. Format:
   user/movie pairs, single active model version, full-text search vector with GIN index).
 - `make migrate` and `make migration m="..."`.
 - Catalogue API: `GET /api/v1/movies` (pagination, full-text search, genre and year filters), `GET /api/v1/movies/genres`, `GET /api/v1/movies/{id}`.
+- MovieLens latest-small download (`make data`, `scripts/download_movielens.sh`) and idempotent
+  catalogue seeding of the `movies` table (`make seed`, `python -m app.cli.seed_movies`).

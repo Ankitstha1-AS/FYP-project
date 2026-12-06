@@ -29,6 +29,7 @@ services:
     volumes:
       - ../backend:/app:Z
       - ../model_registry:/app/model_registry:Z
+      - ../ml/data:/data:ro,Z
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_started }

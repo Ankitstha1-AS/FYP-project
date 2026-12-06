@@ -46,7 +46,13 @@ migration:
 	@test -n "$(m)" || (echo 'usage: make migration m="describe change"' && exit 1)
 	$(BACKEND_DB) alembic revision --autogenerate -m "$(m)"
 
+data:
+	scripts/download_movielens.sh small
+
+seed:
+	$(BACKEND_DB) python -m app.cli.seed_movies --data-dir /data/raw/ml-latest-small
+
 # Not built yet: arrive in later phases (AGENTS.md §14).
-data seed train eval loadtest api-client: todo
+train eval loadtest api-client: todo
 todo:
 	@echo "'$(MAKECMDGOALS)' is not implemented yet (see AGENTS.md §14)." && exit 1
