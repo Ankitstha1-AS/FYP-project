@@ -19,3 +19,4 @@ All notable changes to this project are documented here. Format:
   catalogue seeding of the `movies` table (`make seed`, `python -m app.cli.seed_movies`).
 - Auth: `POST /api/v1/auth/register|login|refresh|logout` and `GET /api/v1/users/me` (argon2id,
   JWT access + rotating refresh tokens with reuse detection, 5 requests/min/IP limit on `/auth/*`).
+- TMDB display cache: `make tmdb` (`python -m app.cli.cache_tmdb --limit 200`) stores overviews and poster paths for movies with a `tmdb_id`, refreshing entries older than 180 days.

@@ -4,7 +4,7 @@ BACKEND := $(COMPOSE) run --rm --no-deps backend
 BACKEND_DB := $(COMPOSE) run --rm backend  # also starts db/redis
 FRONTEND := $(COMPOSE) run --rm --no-deps frontend
 
-.PHONY: setup data dev migrate migration seed lint format typecheck test-backend \
+.PHONY: setup data dev migrate migration seed tmdb lint format typecheck test-backend \
 	test-frontend test train eval loadtest api-client build todo
 
 setup:  ## Copy .env, build the backend image, install frontend packages
@@ -51,6 +51,9 @@ data:
 
 seed:
 	$(BACKEND_DB) python -m app.cli.seed_movies --data-dir /data/raw/ml-latest-small
+
+tmdb:  ## Cache TMDB posters/overviews (n=200 by default; needs TMDB_API_KEY)
+	$(BACKEND_DB) python -m app.cli.cache_tmdb --limit $(or $(n),200)
 
 # Not built yet: arrive in later phases (AGENTS.md §14).
 train eval loadtest api-client: todo
