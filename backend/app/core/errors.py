@@ -22,10 +22,16 @@ class AppError(Exception):
     status_code = 400
     code = "BAD_REQUEST"
 
-    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        details: dict[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.details = details or {}
+        self.headers = headers
 
 
 class NotFoundError(AppError):
@@ -49,6 +55,30 @@ class ConflictError(AppError):
     code = "CONFLICT"
 
 
+class UnauthorizedError(AppError):
+    """Missing, invalid or expired credentials. Always sends `WWW-Authenticate: Bearer`."""
+
+    status_code = 401
+    code = "UNAUTHORIZED"
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, details, headers={"WWW-Authenticate": "Bearer"})
+
+
+class ForbiddenError(AppError):
+    """Authenticated, but not allowed to do this (e.g. not an admin)."""
+
+    status_code = 403
+    code = "FORBIDDEN"
+
+
+class RateLimitedError(AppError):
+    """Too many requests from one client in the current window."""
+
+    status_code = 429
+    code = "RATE_LIMITED"
+
+
 def error_response(
     status_code: int,
     code: str,
@@ -63,7 +93,7 @@ def error_response(
 
 async def _app_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)  # noqa: S101  # registered for AppError only
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    return error_response(exc.status_code, exc.code, exc.message, exc.details, exc.headers)
 
 
 async def _http_error(_: Request, exc: Exception) -> JSONResponse:

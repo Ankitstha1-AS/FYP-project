@@ -7,9 +7,18 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
+from app.core.rate_limit import auth_rate_limiter
 from app.main import create_app
 
 pytest_plugins = ["tests.db_fixtures"]
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_rate_limiter() -> Iterator[None]:
+    """Every test starts with an empty rate-limit window."""
+    auth_rate_limiter.reset()
+    yield
+    auth_rate_limiter.reset()
 
 
 @pytest.fixture

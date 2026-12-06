@@ -17,3 +17,5 @@ All notable changes to this project are documented here. Format:
 - Catalogue API: `GET /api/v1/movies` (pagination, full-text search, genre and year filters), `GET /api/v1/movies/genres`, `GET /api/v1/movies/{id}`.
 - MovieLens latest-small download (`make data`, `scripts/download_movielens.sh`) and idempotent
   catalogue seeding of the `movies` table (`make seed`, `python -m app.cli.seed_movies`).
+- Auth: `POST /api/v1/auth/register|login|refresh|logout` and `GET /api/v1/users/me` (argon2id,
+  JWT access + rotating refresh tokens with reuse detection, 5 requests/min/IP limit on `/auth/*`).
