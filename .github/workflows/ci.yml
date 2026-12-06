@@ -8,6 +8,18 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cinematch
+          POSTGRES_PASSWORD: cinematch
+          POSTGRES_DB: cinematch
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cinematch" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://cinematch:cinematch@localhost:5432/cinematch
     defaults:
       run:
         working-directory: backend

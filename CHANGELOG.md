@@ -9,3 +9,7 @@ All notable changes to this project are documented here. Format:
 - Project scaffold: backend (FastAPI app factory, settings, JSON logging, error envelope,
   `GET /api/v1/health`), frontend (React + Vite + Tailwind placeholder page with TMDB notice),
   Podman Compose stack (PostgreSQL, Redis, backend, frontend), Makefile, CI workflow, ADR 0001.
+- Database layer: SQLAlchemy models and first Alembic migration for users, movies, ratings,
+  feedback, watchlist, model_versions and recommendation_logs (half-star rating check, unique
+  user/movie pairs, single active model version, full-text search vector with GIN index).
+- `make migrate` and `make migration m="..."`.
