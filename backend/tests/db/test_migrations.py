@@ -10,6 +10,7 @@ EXPECTED_TABLES = {
     "watchlist",
     "model_versions",
     "recommendation_logs",
+    "refresh_tokens",
 }
 
 
