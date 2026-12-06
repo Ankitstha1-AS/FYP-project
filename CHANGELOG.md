@@ -14,3 +14,5 @@ All notable changes to this project are documented here. Format:
   feedback, watchlist, model_versions and recommendation_logs (half-star rating check, unique
   user/movie pairs, single active model version, full-text search vector with GIN index).
 - `make migrate` and `make migration m="..."`.
+- MovieLens latest-small download (`make data`, `scripts/download_movielens.sh`) and idempotent
+  catalogue seeding of the `movies` table (`make seed`, `python -m app.cli.seed_movies`).
