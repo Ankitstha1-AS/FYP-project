@@ -9,3 +9,4 @@ All notable changes to this project are documented here. Format:
 - Project scaffold: backend (FastAPI app factory, settings, JSON logging, error envelope,
   `GET /api/v1/health`), frontend (React + Vite + Tailwind placeholder page with TMDB notice),
   Podman Compose stack (PostgreSQL, Redis, backend, frontend), Makefile, CI workflow, ADR 0001.
+- ADRs 0002–0005 (full-text search, Surprise, adaptive hybrid weighting, temporal split).
