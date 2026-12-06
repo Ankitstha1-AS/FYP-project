@@ -1,0 +1,44 @@
+# CineMatch task runner (AGENTS.md §4). Everything runs in containers via Podman.
+COMPOSE ?= podman compose -f infra/docker-compose.yml
+BACKEND := $(COMPOSE) run --rm --no-deps backend
+FRONTEND := $(COMPOSE) run --rm --no-deps frontend
+
+.PHONY: setup data dev migrate migration seed lint format typecheck test-backend \
+	test-frontend test train eval loadtest api-client build todo
+
+setup:  ## Copy .env, build the backend image, install frontend packages
+	@test -f .env || cp .env.example .env
+	$(COMPOSE) build
+	$(FRONTEND) npm ci
+
+dev:  ## Start db, redis, backend, frontend
+	$(COMPOSE) up --build
+
+lint:
+	$(BACKEND) sh -c "ruff check . && ruff format --check ."
+	$(FRONTEND) npm run lint
+
+format:
+	$(BACKEND) sh -c "ruff check --fix . && ruff format ."
+	$(FRONTEND) npm run format
+
+typecheck:
+	$(BACKEND) mypy app tests
+	$(FRONTEND) npm run typecheck
+
+test-backend:
+	$(BACKEND) pytest
+
+test-frontend:
+	$(FRONTEND) npm test
+
+test: test-backend test-frontend
+
+build:
+	podman build -t cinematch-backend backend
+	podman build -t cinematch-frontend frontend
+
+# Not built yet: arrive in later phases (AGENTS.md §14).
+data migrate migration seed train eval loadtest api-client: todo
+todo:
+	@echo "'$(MAKECMDGOALS)' is not implemented yet (see AGENTS.md §14)." && exit 1

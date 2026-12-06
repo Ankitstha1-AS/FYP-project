@@ -1,0 +1,29 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Data and models (never committed, see AGENTS.md §7.1, §12)
+ml/data/
+model_registry/*
+!model_registry/.gitkeep
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

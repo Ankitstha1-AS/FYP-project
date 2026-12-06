@@ -1,0 +1,47 @@
+# Local development stack. Run from the repo root: `make dev`.
+name: cinematch
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    environment:
+      POSTGRES_USER: cinematch
+      POSTGRES_PASSWORD: cinematch
+      POSTGRES_DB: cinematch
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinematch"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    ports: ["6379:6379"]
+
+  backend:
+    build:
+      context: ../backend
+      args: { INSTALL_DEV: "true" }
+    env_file: ../.env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports: ["8000:8000"]
+    volumes:
+      - ../backend:/app:Z
+      - ../model_registry:/app/model_registry:Z
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  # Dev runs the stock Node image on the mounted source, so node_modules installed by
+  # `make setup` is reused instead of re-downloaded on every image build.
+  frontend:
+    image: docker.io/library/node:24-alpine
+    working_dir: /app
+    command: npm run dev
+    ports: ["5173:5173"]
+    volumes: [../frontend:/app:Z]
+    depends_on: [backend]
+
+volumes:
+  pgdata:

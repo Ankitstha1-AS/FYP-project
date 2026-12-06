@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to this project are documented here. Format:
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- Project scaffold: backend (FastAPI app factory, settings, JSON logging, error envelope,
+  `GET /api/v1/health`), frontend (React + Vite + Tailwind placeholder page with TMDB notice),
+  Podman Compose stack (PostgreSQL, Redis, backend, frontend), Makefile, CI workflow, ADR 0001.
