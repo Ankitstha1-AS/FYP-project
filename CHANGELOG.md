@@ -14,3 +14,5 @@ All notable changes to this project are documented here. Format:
   feedback, watchlist, model_versions and recommendation_logs (half-star rating check, unique
   user/movie pairs, single active model version, full-text search vector with GIN index).
 - `make migrate` and `make migration m="..."`.
+- Auth: `POST /api/v1/auth/register|login|refresh|logout` and `GET /api/v1/users/me` (argon2id,
+  JWT access + rotating refresh tokens with reuse detection, 5 requests/min/IP limit on `/auth/*`).
