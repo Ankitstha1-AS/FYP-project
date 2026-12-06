@@ -19,3 +19,4 @@ All notable changes to this project are documented here. Format:
   catalogue seeding of the `movies` table (`make seed`, `python -m app.cli.seed_movies`).
 - Auth: `POST /api/v1/auth/register|login|refresh|logout` and `GET /api/v1/users/me` (argon2id,
   JWT access + rotating refresh tokens with reuse detection, 5 requests/min/IP limit on `/auth/*`).
+- Ratings API: `PUT|GET|DELETE /api/v1/ratings/{movie_id}` and `GET /api/v1/ratings` (half-star scores, paginated, own ratings only).
