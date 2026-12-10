@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10 — Phase 1: Foundation
+
 ### Added
 - Project scaffold: backend (FastAPI app factory, settings, JSON logging, error envelope,
   `GET /api/v1/health`), frontend (React + Vite + Tailwind placeholder page with TMDB notice),
@@ -28,6 +30,10 @@ All notable changes to this project are documented here. Format:
   `make test-ml`; `make data` now downloads MovieLens latest-small, 1M and 25M (`sets=` to pick).
 - MovieLens EDA notebook (`ml/notebooks/01_eda.ipynb`) and findings in `docs/evaluation/eda.md`,
   including the chosen ml-25m training subset (10k users, 20/20 k-core, 1.48M ratings).
+- Software requirements specification (`docs/srs/srs.md`), system design (`docs/design/`:
+  architecture, ERD, DFD) and the all-phases implementation plan.
+- pre-commit hooks (`.pre-commit-config.yaml`): file hygiene, Ruff, Prettier, and a guard that
+  blocks committing `.env`, raw data or model artifacts; `make setup` installs them.
 
 ### Fixed
 - Session refreshes (every page load) no longer use up the 5/min login limit: refresh and logout
