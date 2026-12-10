@@ -173,7 +173,7 @@ All routine work goes through the `Makefile`. Use these exact commands.
 | Train models | `make train config=ml/configs/train.yaml` |
 | Evaluate models | `make eval` (writes to `ml/reports/`) |
 | EDA notebook | `make eda` (re-run) · `make notebook` (JupyterLab on :8888) |
-| ML tests | `make test-ml` |
+| ML tests | `make test-ml` (reports "no ML tests yet" until Phase 2 adds them) |
 | Load test | `make loadtest` |
 | Regenerate API client | `make api-client` |
 | Production build | `make build` |
@@ -345,6 +345,8 @@ REDIS_URL=redis://redis:6379/0
 JWT_SECRET=change-me
 JWT_ACCESS_MINUTES=15
 JWT_REFRESH_DAYS=7
+AUTH_RATE_LIMIT_PER_MINUTE=5
+AUTH_SESSION_RATE_LIMIT_PER_MINUTE=30
 TMDB_API_KEY=your-key-here
 MODEL_REGISTRY_PATH=/app/model_registry
 CORS_ORIGINS=http://localhost:5173
