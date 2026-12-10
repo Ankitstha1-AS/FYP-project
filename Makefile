@@ -8,10 +8,12 @@ ML := $(COMPOSE) --profile ml run --rm ml
 .PHONY: setup data dev migrate migration seed tmdb lint format typecheck test-backend \
 	test-frontend test test-ml notebook eda train eval loadtest api-client build todo
 
-setup:  ## Copy .env, build the backend image, install frontend packages
+setup:  ## Copy .env, build images, install frontend packages and git hooks
 	@test -f .env || cp .env.example .env
 	$(COMPOSE) build
 	$(FRONTEND) npm ci
+	@if command -v pre-commit >/dev/null; then pre-commit install; \
+	else echo 'pre-commit not found: pip install --user pre-commit==4.7.0, then pre-commit install'; fi
 
 dev:  ## Start db, redis, backend, frontend
 	$(COMPOSE) up --build
