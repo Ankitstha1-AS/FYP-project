@@ -1,4 +1,6 @@
 # Local development stack. Run from the repo root: `make dev`.
+# SELinux: Z (private label) only for a directory one service owns; z (shared) for anything two
+# services mount (model_registry/, ml/data, the repo root mounted by ml).
 name: cinematch
 
 services:
@@ -28,8 +30,8 @@ services:
     ports: ["8000:8000"]
     volumes:
       - ../backend:/app:Z
-      - ../model_registry:/app/model_registry:Z
-      - ../ml/data:/data:ro,Z
+      - ../model_registry:/app/model_registry:z
+      - ../ml/data:/data:ro,z
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_started }
@@ -52,8 +54,10 @@ services:
     working_dir: /work
     environment:
       MPLBACKEND: Agg
-    ports: ["8888:8888"]
-    volumes: [..:/work:Z]
+    ports: ["127.0.0.1:8888:8888"]
+    # Shared SELinux label (z, not Z): this mount contains backend/, frontend/ and ml/data, which
+    # other containers mount too. A private label (Z) would take those files away from them.
+    volumes: [..:/work:z]
 
 volumes:
   pgdata:
