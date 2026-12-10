@@ -1,5 +1,7 @@
 # Secrets
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -27,3 +29,6 @@ model_registry/*
 .idea/
 .vscode/
 .DS_Store
+
+# Claude Code local state and agent worktrees
+.claude/

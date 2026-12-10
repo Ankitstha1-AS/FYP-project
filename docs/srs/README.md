@@ -1,3 +1,4 @@
-# Srs
+# Software Requirements Specification
 
-_Placeholder — see AGENTS.md §15._
+See [srs.md](srs.md): functional and non-functional requirements, use cases, and traceability to
+the implementation plan.

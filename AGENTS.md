@@ -172,6 +172,8 @@ All routine work goes through the `Makefile`. Use these exact commands.
 | All tests + coverage | `make test` |
 | Train models | `make train config=ml/configs/train.yaml` |
 | Evaluate models | `make eval` (writes to `ml/reports/`) |
+| EDA notebook | `make eda` (re-run) · `make notebook` (JupyterLab on :8888) |
+| ML tests | `make test-ml` (reports "no ML tests yet" until Phase 2 adds them) |
 | Load test | `make loadtest` |
 | Regenerate API client | `make api-client` |
 | Production build | `make build` |
@@ -343,6 +345,8 @@ REDIS_URL=redis://redis:6379/0
 JWT_SECRET=change-me
 JWT_ACCESS_MINUTES=15
 JWT_REFRESH_DAYS=7
+AUTH_RATE_LIMIT_PER_MINUTE=5
+AUTH_SESSION_RATE_LIMIT_PER_MINUTE=30
 TMDB_API_KEY=your-key-here
 MODEL_REGISTRY_PATH=/app/model_registry
 CORS_ORIGINS=http://localhost:5173
@@ -484,13 +488,13 @@ Update the checkboxes as work progresses. Do not start a phase's tasks before th
 **exit criteria** are met unless the supervisor agrees.
 
 ### Phase 1 — Foundation (Weeks 1–4) · Review 1
-- [ ] Repo scaffold, Makefile, pre-commit, CI skeleton, Docker Compose (db, backend, frontend)
-- [ ] Config, logging, error handling, health endpoint
-- [ ] DB models + first migration: users, movies, ratings, feedback, watchlist, model_versions, recommendation_logs
-- [ ] Auth: register, login, refresh, logout (JWT + argon2id + rate limit)
-- [ ] MovieLens ingestion + EDA notebook; catalogue seeding; TMDB poster caching
-- [ ] Catalogue browse, filters, full-text search; movie detail; rating CRUD
-- [ ] Frontend: auth pages, catalogue, movie page, star rating
+- [x] Repo scaffold, Makefile, pre-commit, CI skeleton, Docker Compose (db, backend, frontend)
+- [x] Config, logging, error handling, health endpoint
+- [x] DB models + first migration: users, movies, ratings, feedback, watchlist, model_versions, recommendation_logs
+- [x] Auth: register, login, refresh, logout (JWT + argon2id + rate limit)
+- [x] MovieLens ingestion + EDA notebook; catalogue seeding; TMDB poster caching
+- [x] Catalogue browse, filters, full-text search; movie detail; rating CRUD
+- [x] Frontend: auth pages, catalogue, movie page, star rating
 - **Exit criteria:** user can register, search, open a movie and rate it; CI green; EDA documented.
 
 ### Phase 2 — Core ML (Weeks 5–8) · Review 2

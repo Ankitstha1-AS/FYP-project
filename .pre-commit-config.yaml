@@ -1,0 +1,49 @@
+# Git hooks (AGENTS.md §2, §4). Install once with `make setup`, or `pre-commit install`
+# (needs pre-commit==4.7.0 on the host: `pip install --user pre-commit==4.7.0`).
+# Fast checks only; the full lint/typecheck/test suite runs in `make lint typecheck test` and CI.
+minimum_pre_commit_version: "4.7.0"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.ipynb$
+      - id: end-of-file-fixer
+        exclude: \.ipynb$
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: detect-private-key
+
+  # Same Ruff version as backend/ and ml/ pyproject.toml; each file uses its nearest config.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  # Same Prettier version as frontend/package.json, run with the frontend's config.
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier (frontend)
+        language: node
+        additional_dependencies: ["prettier@3.10.2"]
+        entry: prettier --write --ignore-unknown --config frontend/.prettierrc
+        files: ^frontend/
+        exclude: ^frontend/(package-lock\.json$|dist/|coverage/|node_modules/)
+
+  # Never commit the local env file, raw data or model artifacts (AGENTS.md §12).
+  - repo: local
+    hooks:
+      - id: forbid-data-and-secrets
+        name: forbid .env, ml/data and model_registry artifacts
+        language: fail
+        entry: "Do not commit .env, raw data or model artifacts (AGENTS.md §12)."
+        files: (^|/)\.env(\.(?!example$)[^/]+)?$|^ml/data/|^model_registry/(?!\.gitkeep$)
