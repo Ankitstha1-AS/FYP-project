@@ -64,8 +64,8 @@ notebook:  ## JupyterLab in the ml container on http://localhost:8888
 eda:  ## Re-run the EDA notebook top to bottom (needs ml-latest-small and ml-25m)
 	$(ML) jupyter nbconvert --to notebook --execute --inplace ml/notebooks/01_eda.ipynb
 
-test-ml:
-	$(ML) pytest ml/tests
+test-ml:  ## pytest exit code 5 means no tests collected yet (ml/tests fills up in Phase 2)
+	$(ML) sh -c 'pytest ml/tests; s=$$?; if [ $$s -eq 5 ]; then echo "no ML tests yet"; exit 0; fi; exit $$s'
 
 # Not built yet: arrive in later phases (AGENTS.md §14).
 train eval loadtest api-client: todo

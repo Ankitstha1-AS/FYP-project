@@ -25,7 +25,7 @@ AGENTS.md §12 says to ask before any of these. Each one carries a recommendatio
 | D3 | **Item-KNN implementation**: our own sparse top-k version instead of Surprise `KNNBaseline` | Approve and amend ADR 0003. Surprise keeps a dense item×item matrix: 10k items × 10k × 8 B ≈ 800 MB. Surprise stays in use for SVD. | 2.9 |
 | D4 | **Schema change** on an existing table: add nullable `model_versions.activated_at` | Approve. Rollback needs to know which version was active before the current one. | 4.1 |
 | D5 | **Makefile location**: the working tree moved `Makefile` to `scripts/Makefile` unchanged | Restore it at the repo root (§3 and §4 assume `make` runs from the root). | 1.1 |
-| D6 | **Catalogue source**: production seeds `movies` from the same dataset the active model was trained on (ML-25M); dev uses latest-small for both | Approve. Otherwise most recommendable items are missing from the catalogue, or most catalogue items are unknown to the model. | 3.8, 4.9 |
+| D6 | **Catalogue vs model movies** (open, revised after the EDA): the chosen ml-25m subset contains 6,624 of 62,423 movies. (a) Production catalogue = the subset's movies only, so every movie can be recommended; or (b) catalogue = all of ml-25m, with only the subset recommendable, onboarding seeds limited to model movies, and other movies marked in the UI. Dev uses latest-small for both. | (a): simpler, and every rating a study participant gives feeds their recommendations. The 6.6k movies are the most-rated ones, which is what participants mostly search for. | 2.3, 3.8, 4.9 |
 | D7 | **Hot-swap with workers**: production runs **one** Uvicorn worker process (sync endpoints still use its thread pool) | Approve, then confirm the choice in the load test (4.8). With several worker processes, `activate` would only swap the model in the one worker that received the request. | 3.4, 4.9 |
 
 Standing deviation, already documented in `frontend/src/api/types.ts`: the frontend API types stay hand-written because the OpenAPI generator dependency was not approved. Every backend schema change updates `types.ts` in the same commit. `make api-client` stays a stub.
@@ -225,7 +225,7 @@ class SubsetReport: n_users: int; n_items: int; n_ratings: int; density: float; 
 def apply_filters(ratings: pd.DataFrame, cfg: DataConfig) -> tuple[pd.DataFrame, SubsetReport]
 def save_processed(ratings: pd.DataFrame, report: SubsetReport, out_dir: Path) -> None  # .pkl + report.json
 ```
-Algorithm: sample `sample_users` users first (seeded), then repeat the min-ratings filters on users and items until neither removes any rows (k-core).
+Algorithm (must match `docs/evaluation/eda.md` §8 exactly): `users = ratings["user_id"].drop_duplicates()` (file order), then `users.sample(n=sample_users, random_state=seed)`; keep those users' ratings; then repeat the min-ratings filters on users and items until neither removes any rows (k-core). With the chosen config (10,000 / 20 / 20) the report must equal 9,931 users, 6,624 movies, 1,477,996 ratings (`test_ml25m_subset_matches_eda`, `@pytest.mark.slow`, skipped without the data).
 
 **Tests:**
 - `test_kcore_is_stable`: after the filters, every user has ≥ `min_user_ratings` and every item has ≥ `min_item_ratings`.

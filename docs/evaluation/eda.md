@@ -1,15 +1,16 @@
 # Exploratory Data Analysis — MovieLens
 
 Source: [`ml/notebooks/01_eda.ipynb`](../../ml/notebooks/01_eda.ipynb), re-run with `make eda`.
-Every number below comes from that run and is also stored in
-[`ml/reports/eda/summary.json`](../../ml/reports/eda/summary.json). Figures are in
-`ml/reports/eda/`.
+Every number in the tables below comes from that run and is stored in
+[`ml/reports/eda/summary.json`](../../ml/reports/eda/summary.json). The rating-value shares in
+Section 2 are read from the notebook's rating-distribution chart, and the SHA-256 values come from
+the `.sha256` files written by `make data`. Figures are in `ml/reports/eda/`.
 
 Datasets (Harper & Konstan, 2015):
 
 | Dataset | Role | SHA-256 of the zip |
 |---|---|---|
-| ml-latest-small | development and test fixtures | `ml/data/raw/ml-latest-small.sha256` |
+| ml-latest-small | development and test fixtures | `696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436` |
 | ml-25m | primary; a documented subset is trained on | `8b21cfb7eb1706b4ec0aac894368d90acf26ebdfb6aced3ebd4ad5bd1eb9c6aa` |
 
 ML-1M (the benchmark dataset) is described when it is first used, in Phase 4.
@@ -41,8 +42,9 @@ beyond-accuracy metrics.
 
 The two datasets have almost the same shape. The most common rating is 4.0 (27% of
 ratings), followed by 3.0 (20%). Whole-star ratings are much more common than half-star ones,
-and the distribution leans positive. A model that only predicts the mean is therefore already
-reasonably close, so M0 is a strong RMSE baseline.
+and the distribution leans positive. Most ratings sit between 3.0 and 5.0, so we expect a model
+that predicts the mean plus user and item biases (M0) to be a hard RMSE baseline to beat. Phase 2
+measures this.
 
 ## 3. Long tail
 
@@ -61,8 +63,9 @@ reasonably close, so M0 is a strong RMSE baseline.
 In ml-25m the top 10% of movies receive 94% of all ratings, and more than two thirds of movies
 have fewer than 20 ratings.
 
-- **M1 (popularity) will be hard to beat on accuracy.** Most held-out ratings fall on popular
-  movies, so this baseline is reported honestly beside every model (§7.4).
+- **M1 (popularity) is expected to be hard to beat on accuracy.** Ratings concentrate on popular
+  movies, so held-out ratings probably do too (Phase 2 measures this on the split). The baseline
+  is reported honestly beside every model (§7.4).
 - **Coverage and novelty are needed.** An accurate model can still recommend only the head of
   the catalogue. Catalogue coverage, novelty and the discovery slider make this visible.
 - **Rarely rated movies give collaborative models almost no signal.** A minimum-ratings-per-movie
@@ -150,11 +153,15 @@ gives 1,477,996 ratings from 9,931 users on 6,624 movies.
 - Of the two 10k options, min 20 per movie gives a denser matrix (2.25% vs 1.73%) at almost
   the same rating count. That improves item-KNN neighbour quality, and with 6.6k movies the
   item–item computation and the full-catalogue ranking evaluation stay cheap.
-- The cost is a smaller model catalogue (6,624 movies). Movies outside it can still be browsed
-  and rated in the app, but are never recommended (plan decision D6).
+- The cost is a smaller model catalogue: 6,624 movies, 10.6% of ml-25m's 62,423. How the app's
+  catalogue relates to the model's movies is an **open decision** (plan decision D6): either the
+  app shows only the model's movies, or it shows all movies and only the model's movies can be
+  recommended. It must be settled before Task 2.3.
 
-These values go into `ml/configs/data.yaml` in plan Task 2.3, and the subset report the pipeline
-writes there must reproduce the numbers in the bold row.
+These values go into `ml/configs/data.yaml` in plan Task 2.3. The bold row is reproduced only by
+the same sampling method: take the unique `userId`s in `ratings.csv` file order
+(`drop_duplicates()`), draw 10,000 with `Series.sample(n=10_000, random_state=42)`, then apply
+the k-core. Task 2.3 uses exactly this method.
 
 ## 9. Summary of decisions taken from this analysis
 

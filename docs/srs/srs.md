@@ -36,7 +36,7 @@ overviews only).
 |---|---|---|
 | RQ1 | Does the hybrid beat each single model on rating and ranking metrics? | Offline evaluation of models M0–M5 (FR-30 to FR-34) |
 | RQ2 | Does the adaptive weight help users with few ratings? | Cold-start curve and weight sweep (FR-33) |
-| RQ3 | Do users find explanations helpful, and is SUS ≥ 68? | Explanations on every item (FR-21) and a user study (NFR-11) |
+| RQ3 | Do users find explanations helpful, and is SUS ≥ 68? | Explanations on every item (FR-21) and a user study (NFR-07) |
 
 ### 1.4 Definitions
 
@@ -165,7 +165,7 @@ Priority: **M** = must have, **S** = should have. Status reflects December 2026.
 
 | ID | Requirement | Priority | Phase | Status |
 |---|---|---|---|---|
-| FR-50 | The API reports its health and the active model version (`GET /health`). | M | 1 | Done (model status in Phase 3) |
+| FR-50 | The API reports its health and the active model version (`GET /health`). | M | 1, 3 | Partial: health and app version done; active model version added in Phase 3 |
 | FR-51 | Every page shows the notice "This product uses the TMDB API but is not endorsed or certified by TMDB." | M | 1 | Done |
 | FR-52 | All API errors use one envelope: `{ "error": { "code", "message", "details" } }`. | M | 1 | Done |
 
@@ -303,7 +303,7 @@ new inactive version; Admin follows the job status and activates the version whe
 
 - **User interface:** responsive web pages: Sign in, Register, Onboarding, Home
   (recommendations), Catalogue, Movie, Watchlist, Profile, Admin.
-- **API:** REST/JSON under `/api/v1`, documented by OpenAPI at `/docs` and in `docs/api.md`.
+- **API:** REST/JSON under `/api/v1`, documented by OpenAPI at `/docs` and summarised in `docs/api.md`.
 - **TMDB API:** read-only, to cache posters and overviews; requests made offline by a command,
   never per page view.
 - **Model registry:** directory contract between the ML pipeline and the API (AGENTS.md §5.3).
@@ -314,10 +314,11 @@ Task IDs refer to `docs/superpowers/plans/2026-12-10-cinematch-all-phases.md`.
 
 | Requirement | Plan task(s) |
 |---|---|
-| FR-01 – FR-06, FR-10 – FR-15, FR-50 – FR-52 | Built in Phase 1 (`feature/auth`, `feature/catalogue-api`, `feature/ratings-api`, `feature/frontend-auth-catalogue`, `fix/auth-refresh-rate-limit`) |
+| FR-01 – FR-06, FR-10 – FR-15, FR-50 (health part), FR-51, FR-52 | Built in Phase 1 (`feature/auth`, `feature/catalogue-api`, `feature/ratings-api`, `feature/frontend-auth-catalogue`, `fix/auth-refresh-rate-limit`) |
 | FR-07, FR-08 | 4.5 |
 | FR-16 | 3.11 |
 | FR-20, FR-27 | 3.4, 3.5, 3.7, 3.9 |
+| FR-50 (active model part) | 3.4 |
 | FR-21 | 3.1, 3.6, 3.7 |
 | FR-22, FR-23 | 3.8 |
 | FR-24 | 3.10 |

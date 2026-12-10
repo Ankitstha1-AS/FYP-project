@@ -38,3 +38,6 @@ All notable changes to this project are documented here. Format:
 ### Fixed
 - Session refreshes (every page load) no longer use up the 5/min login limit: refresh and logout
   now have their own per-IP limit (`AUTH_SESSION_RATE_LIMIT_PER_MINUTE`, default 30).
+- Containers no longer take files away from each other under SELinux: shared mounts (the repo
+  root for `ml`, `ml/data`, `model_registry/`) use the shared `z` label; Jupyter binds to
+  127.0.0.1 only.

@@ -57,6 +57,9 @@ def test_session_routes_have_their_own_larger_limit(db_client: TestClient) -> No
 
     assert set(statuses) == {401}
     assert response.status_code == 429
+    error = response.json()["error"]
+    assert error["code"] == "RATE_LIMITED"
+    assert response.headers["retry-after"] == str(error["details"]["retry_after_seconds"])
 
 
 def test_other_routes_are_not_limited(db_client: TestClient) -> None:

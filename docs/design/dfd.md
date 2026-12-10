@@ -36,6 +36,7 @@ flowchart TB
     P4(["4.0 Generate explained<br/>recommendations"])
     P5(["5.0 Train and<br/>evaluate models"])
     P6(["6.0 Administer<br/>models and usage"])
+    P7(["7.0 Load catalogue<br/>(seed_movies, cache_tmdb)"])
 
     D1[("D1 users")]
     D2[("D2 refresh_tokens")]
@@ -55,13 +56,16 @@ flowchart TB
     V -->|query, filters| P2
     D3 --> P2
     P2 -->|movie pages| V
-    T -->|display fields| D3
-    M -->|movies.csv| D3
+    M -->|movies.csv| P7
+    T -->|posters, overviews| P7
+    P7 -->|movie rows| D3
 
     V -->|star rating, thumbs, not interested,<br/>watchlist add/remove| P3
     P3 --> D4
     P3 --> D5
-    P3 --> D6
+    P3 <--> D6
+    D4 -->|own ratings| P3
+    P3 -->|saved rating, own ratings,<br/>watchlist| V
 
     V -->|request, mood, discovery| P4
     D4 --> P4
