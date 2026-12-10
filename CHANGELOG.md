@@ -21,3 +21,10 @@ All notable changes to this project are documented here. Format:
   JWT access + rotating refresh tokens with reuse detection, 5 requests/min/IP limit on `/auth/*`).
 - Ratings API: `PUT|GET|DELETE /api/v1/ratings/{movie_id}` and `GET /api/v1/ratings` (half-star scores, paginated, own ratings only).
 - TMDB display cache: `make tmdb` (`python -m app.cli.cache_tmdb --limit 200`) stores overviews and poster paths for movies with a `tmdb_id`, refreshing entries older than 180 days.
+- Frontend: sign-in and registration pages, catalogue browse with search, genre/year filters and
+  pagination, movie page with a keyboard-accessible half-star rating widget, typed API client
+  with automatic token refresh, and a Vite `/api` proxy to the backend.
+
+### Fixed
+- Session refreshes (every page load) no longer use up the 5/min login limit: refresh and logout
+  now have their own per-IP limit (`AUTH_SESSION_RATE_LIMIT_PER_MINUTE`, default 30).
