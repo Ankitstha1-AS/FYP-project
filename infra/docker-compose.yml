@@ -44,5 +44,16 @@ services:
     volumes: [../frontend:/app:Z]
     depends_on: [backend]
 
+  # Offline training, evaluation and EDA notebooks (AGENTS.md §5.2). Never part of `make dev`:
+  # started only by the ml targets (`make notebook`, `make eda`, `make test-ml`).
+  ml:
+    build: ../ml
+    profiles: ["ml"]
+    working_dir: /work
+    environment:
+      MPLBACKEND: Agg
+    ports: ["8888:8888"]
+    volumes: [..:/work:Z]
+
 volumes:
   pgdata:

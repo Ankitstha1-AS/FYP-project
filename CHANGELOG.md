@@ -24,6 +24,10 @@ All notable changes to this project are documented here. Format:
 - Frontend: sign-in and registration pages, catalogue browse with search, genre/year filters and
   pagination, movie page with a keyboard-accessible half-star rating widget, typed API client
   with automatic token refresh, and a Vite `/api` proxy to the backend.
+- Offline ML container (`ml` Compose service, profile `ml`) with `make notebook`, `make eda` and
+  `make test-ml`; `make data` now downloads MovieLens latest-small, 1M and 25M (`sets=` to pick).
+- MovieLens EDA notebook (`ml/notebooks/01_eda.ipynb`) and findings in `docs/evaluation/eda.md`,
+  including the chosen ml-25m training subset (10k users, 20/20 k-core, 1.48M ratings).
 
 ### Fixed
 - Session refreshes (every page load) no longer use up the 5/min login limit: refresh and logout
