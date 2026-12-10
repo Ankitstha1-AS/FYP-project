@@ -54,19 +54,38 @@ class FixedWindowRateLimiter:
 auth_rate_limiter = FixedWindowRateLimiter()
 
 
-def limit_auth_requests(
-    request: Request, settings: Annotated[Settings, Depends(get_settings)]
-) -> None:
-    """FastAPI dependency: allow `auth_rate_limit_per_minute` requests per client IP.
-
-    Raises:
-        RateLimitedError: when the client has used up its requests for this minute.
-    """
+def _enforce(request: Request, group: str, limit: int) -> None:
+    """Count one request for (group, client IP); raise once it exceeds `limit` this minute."""
     client_ip = request.client.host if request.client else "unknown"
-    if not auth_rate_limiter.hit(client_ip, settings.auth_rate_limit_per_minute):
+    if not auth_rate_limiter.hit(f"{group}:{client_ip}", limit):
         retry_after = auth_rate_limiter.seconds_until_reset()
         raise RateLimitedError(
             f"Too many requests. Try again in {retry_after} seconds.",
             {"retry_after_seconds": retry_after},
             headers={"Retry-After": str(retry_after)},
         )
+
+
+def limit_credential_requests(
+    request: Request, settings: Annotated[Settings, Depends(get_settings)]
+) -> None:
+    """FastAPI dependency for login/register: `auth_rate_limit_per_minute` per client IP.
+
+    Raises:
+        RateLimitedError: when the client has used up its requests for this minute.
+    """
+    _enforce(request, "credentials", settings.auth_rate_limit_per_minute)
+
+
+def limit_session_requests(
+    request: Request, settings: Annotated[Settings, Depends(get_settings)]
+) -> None:
+    """FastAPI dependency for refresh/logout: `auth_session_rate_limit_per_minute` per IP.
+
+    Separate from the credential limit so that page reloads (which refresh the session)
+    never lock a user out of logging in.
+
+    Raises:
+        RateLimitedError: when the client has used up its requests for this minute.
+    """
+    _enforce(request, "session", settings.auth_session_rate_limit_per_minute)
